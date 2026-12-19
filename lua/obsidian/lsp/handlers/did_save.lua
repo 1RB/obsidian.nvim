@@ -10,6 +10,7 @@ return function(params, dispatchers)
   local ok, path = pcall(vim_uri.to_fname, uri)
   if ok then
     require("obsidian.cache").notes.refresh(path)
+    require("obsidian.search.unresolved_index").did_save(path)
   end
   require("obsidian.lsp.inlay_hint_cache").invalidate(vim_uri.to_buf(uri))
 
