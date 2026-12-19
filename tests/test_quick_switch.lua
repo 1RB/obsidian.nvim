@@ -98,10 +98,10 @@ cache.attachments.all = function()
   attachment_reads = attachment_reads + 1
   return attachments_all()
 end
-cache.find_files {}
+picker.find_files {}
 cache.attachments.all = attachments_all
-cache.find_files { show_existing_only = false }
-cache.find_files { show_existing_only = false, show_attachments = true }
+picker.find_files { show_existing_only = false }
+picker.find_files { show_existing_only = false, show_attachments = true }
 
 local formatted_missing = picker_util.make_display {
   text = "Missing",
@@ -285,7 +285,6 @@ end
 
   local missing = child.lua [[
 local picker = require "obsidian.picker"
-local cache = require "obsidian.cache"
 local original_select = picker.select
 local targets = {}
 picker.select = function(values)
@@ -295,7 +294,7 @@ picker.select = function(values)
     end
   end
 end
-cache.find_files { show_existing_only = false }
+picker.find_files { show_existing_only = false }
 picker.select = original_select
 return targets
   ]]
@@ -318,14 +317,13 @@ end
 
   local result = child.lua [[
 local picker = require "obsidian.picker"
-local cache = require "obsidian.cache"
 local original_select = picker.select
 local entries
 
 picker.select = function(values)
   entries = values
 end
-cache.find_files { show_existing_only = false }
+picker.find_files { show_existing_only = false }
 picker.select = original_select
 
 return vim.tbl_map(function(entry)
@@ -351,7 +349,6 @@ end
   local result = child.lua [[
 local api = require "obsidian.api"
 local picker = require "obsidian.picker"
-local cache = require "obsidian.cache"
 local create_calls = 0
 local enumeration_create_calls
 local predicted_path
@@ -385,7 +382,7 @@ api.confirm = function(prompt)
 end
 api.open_note = function() end
 
-cache.find_files {
+picker.find_files {
   show_existing_only = false,
   show_attachments = true,
 }
@@ -454,7 +451,7 @@ T["quick switch"]["scopes unresolved references and preserves uncached sort orde
       end
       done { paths = paths, references = references, attachment = attachment }
     end
-    require("obsidian.cache").find_files {
+    require("obsidian.picker").find_files {
       dir = root .. "/z",
       show_existing_only = false,
       show_attachments = true,

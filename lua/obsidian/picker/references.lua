@@ -11,36 +11,17 @@ local M = {}
 ---@param entry obsidian.picker.Entry
 ---@return obsidian.picker.PreviewSpec
 local function preview_picker_entry(entry, vault)
+  local data = entry.user_data or {}
+  if not data.missing and entry.filename then
+    return picker_util.preview_path(entry.filename)
+  end
+
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
-
-  local data = entry.user_data or {}
   if data.missing then
-    local references = vim.deepcopy(data.references or {})
-    table.sort(references, function(a, b)
-      if a.filename ~= b.filename then
-        return a.filename < b.filename
-      elseif a.lnum ~= b.lnum then
-        return a.lnum < b.lnum
-      else
-        return a.col < b.col
-      end
-    end)
-    local lines = {}
-    for i, reference in ipairs(references) do
-      if i > 1 then
-        lines[#lines + 1] = ""
-      end
-      lines[#lines + 1] = ("%s:%d:%d"):format(vim.fs.relpath(vault, reference.filename), reference.lnum, reference.col)
-      lines[#lines + 1] = ""
-      lines[#lines + 1] = "```markdown"
-      lines[#lines + 1] = reference.raw
-      lines[#lines + 1] = "```"
-    end
+    local lines = require "obsidian.reference_preview"(vault, data.references or {})
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
     vim.bo[buf].filetype = "markdown"
-  elseif entry.filename then
-    return picker_util.preview_path(entry.filename)
   end
 
   return { buf = buf }
